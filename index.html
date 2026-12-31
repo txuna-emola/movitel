@@ -755,8 +755,20 @@
             background: #000;
             margin-bottom: 24px;
             box-shadow: 0 8px 32px rgba(0,0,0,0.22);
-            aspect-ratio: 16/9;
             width: 100%;
+            z-index: 1;
+        }
+
+        /* Ocultar botão de expansão de tela (fullscreen) */
+        .vsl-video-wrapper button[aria-label*="fullscreen" i],
+        .vsl-video-wrapper button[aria-label*="tela cheia" i],
+        .vsl-video-wrapper button[title*="fullscreen" i],
+        .vsl-video-wrapper button[title*="tela cheia" i],
+        .vsl-video-wrapper .vturb-fullscreen-button,
+        .vsl-video-wrapper [class*="fullscreen" i] {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
         }
 
         #vsl-video {
@@ -1214,6 +1226,7 @@
             <div class="vsl-video-wrapper" id="vsl-video-wrapper"></div>
 
 
+
             <div class="comments-section">
                 <div class="comments-header">
                     <h3 class="comments-title">Comentários</h3>
@@ -1428,34 +1441,34 @@
 
         const VTURB_PLAYER_ID = 'vid-6b35dc6728fb5cf6de123537';
         const VTURB_SCRIPT_SRC = 'https://scripts.converteai.net/fb0e3508-dabb-4c9c-b302-c7040c18f1cf/players/6b35dc6728fb5cf6de123537/v4/player.js';
-        let vturbScriptLoaded = false;
 
         function mountVTurbPlayer() {
             const wrapper = document.getElementById('vsl-video-wrapper');
             if (!wrapper) return;
 
-            if (!document.getElementById(VTURB_PLAYER_ID)) {
-                const player = document.createElement('vturb-smartplayer');
-                player.id = VTURB_PLAYER_ID;
-                player.style.cssText = 'display: block; margin: 0 auto; width: 100%;';
+            wrapper.innerHTML = '';
 
-                const placeholder = document.createElement('div');
-                placeholder.className = 'vturb-player-placeholder';
-                placeholder.style.cssText = 'position: relative; width: 100%; padding: 56.25% 0 0; z-index: 0; background-color: black;';
-                player.appendChild(placeholder);
+            const player = document.createElement('vturb-smartplayer');
+            player.id = VTURB_PLAYER_ID;
+            player.style.cssText = 'display: block; margin: 0 auto; width: 100%;';
+            player.setAttribute('allowfullscreen', 'false');
 
-                wrapper.appendChild(player);
-            }
+            const placeholder = document.createElement('div');
+            placeholder.className = 'vturb-player-placeholder';
+            placeholder.style.cssText = 'position: relative; width: 100%; padding: 56.25% 0 0; z-index: 0; background-color: black;';
+            player.appendChild(placeholder);
 
-            if (!vturbScriptLoaded && !document.querySelector('script[data-vturb-player="1"]')) {
-                vturbScriptLoaded = true;
-                const s = document.createElement('script');
-                s.type = 'text/javascript';
-                s.async = true;
-                s.dataset.vturbPlayer = '1';
-                s.src = VTURB_SCRIPT_SRC;
-                document.head.appendChild(s);
-            }
+            wrapper.appendChild(player);
+
+            const prevScript = document.querySelector('script[data-vturb-player="1"]');
+            if (prevScript) prevScript.remove();
+
+            const s = document.createElement('script');
+            s.type = 'text/javascript';
+            s.async = true;
+            s.dataset.vturbPlayer = '1';
+            s.src = VTURB_SCRIPT_SRC + '?t=' + Date.now();
+            document.head.appendChild(s);
         }
 
         function initVSLPlayer() {
