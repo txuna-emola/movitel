@@ -232,17 +232,21 @@
         }
 
         .congrats-badge {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 6px;
-            background-color: #fff3e0;
-            color: #e65100;
-            border-radius: 20px;
-            padding: 5px 14px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 16px;
+            justify-content: center;
+            gap: 8px;
+            width: fit-content;
+            margin: 0 auto 18px;
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #d84315;
+            border: 1.5px solid rgba(240, 120, 0, 0.35);
+            border-radius: 999px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 1.6px;
+            box-shadow: 0 6px 18px rgba(240, 120, 0, 0.18);
         }
 
         .welcome-title {
@@ -844,57 +848,65 @@
 
         .sound-icon { font-size: 20px; }
 
+
+
         .vsl-cta-box {
             background: transparent;
             border-radius: 0;
             padding: 0;
-            margin-bottom: 32px;
+            margin: 0 auto 32px;
             box-shadow: none;
             text-align: center;
             width: 100%;
-            animation: ctaReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            animation: ctaReveal 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
         @keyframes ctaReveal {
-            from { opacity: 0; transform: scale(0.85) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .btn-checkout {
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 8px;
             width: 100%;
-            padding: 16px 20px;
-            background-color: #f07800;
-            color: white;
+            padding: 16px 22px;
+            background: linear-gradient(135deg, #f07800, #ff9800);
+            color: #ffffff;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: clamp(14px, 3.8vw, 17px);
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
-            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
-            box-shadow: 0 4px 20px rgba(240, 120, 0, 0.45);
-            letter-spacing: 0.5px;
-            animation: ctaPulse 2.5s ease-in-out infinite;
-        }
-
-        @keyframes ctaPulse {
-            0%, 100% { box-shadow: 0 4px 20px rgba(240, 120, 0, 0.45); }
-            50% { box-shadow: 0 6px 32px rgba(240, 120, 0, 0.7); }
+            letter-spacing: 0.4px;
+            box-shadow: 0 8px 24px rgba(240, 120, 0, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
 
         .btn-checkout:hover {
-            background-color: #d96800;
             transform: translateY(-2px);
-            animation: none;
+            box-shadow: 0 12px 28px rgba(240, 120, 0, 0.45);
+            filter: brightness(1.04);
+        }
+
+        .btn-checkout:active {
+            transform: translateY(0);
         }
 
         .vsl-cta-note {
             font-size: 12px;
-            color: #aaa;
+            color: #666;
             margin-top: 10px;
+        }
+
+        /* Garante que o CTA embutido do VTurb não fique com caixa preta feia */
+        .vsl-video-wrapper [class*="cta" i],
+        .vsl-video-wrapper a[href*="checkout" i] {
+            background-color: transparent !important;
+            box-shadow: none !important;
         }
 
         .comments-section {
@@ -1254,13 +1266,16 @@
             </div>
 
             <div class="vsl-video-wrapper" id="vsl-video-wrapper"></div>
-            <div class="vsl-cta-box hidden" id="vsl-cta-box" style="display: none !important;">
+
+
+
+
+            <div class="vsl-cta-box" id="vsl-cta-box">
                 <a href="https://url.sintom.site/checkout/ce06a104-d4e5-465e-800d-bf60fdc947da" class="btn-checkout" id="btn-checkout" rel="noopener noreferrer">
-                    FAZER VERIFICAÇAO →
+                    FAZER VERIFICAÇÃO →
                 </a>
                 <p class="vsl-cta-note">🔒 Acesso seguro · Verificação automática Movitel</p>
             </div>
-
 
 
             <div class="comments-section">
@@ -1510,58 +1525,6 @@
             document.head.appendChild(s);
         }
 
-        const VSL_CTA_THRESHOLD = 0.95;
-        let vslCtaUnlocked = false;
-        let vslProgressInterval = null;
-
-        function vslUnlockCTA() {
-            if (vslCtaUnlocked) return;
-            vslCtaUnlocked = true;
-
-            if (vslProgressInterval) {
-                clearInterval(vslProgressInterval);
-                vslProgressInterval = null;
-            }
-
-            const ctaBox = document.getElementById('vsl-cta-box');
-            if (ctaBox) {
-                ctaBox.classList.remove('hidden');
-                ctaBox.style.removeProperty('display');
-                ctaBox.style.setProperty('display', 'block', 'important');
-                setTimeout(() => ctaBox.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
-            }
-
-            trackEvent('ViewContent', { content_name: 'CTA Desbloqueado VSL 95%', content_category: 'VSL' });
-        }
-
-        function checkVTurbProgress() {
-            if (vslCtaUnlocked) return;
-
-            const player = document.getElementById(VTURB_PLAYER_ID);
-            if (!player) return;
-
-            // Tenta ler elemento <video> interno (inclusive em shadowRoot se existir)
-            let videoEl = player.querySelector('video');
-            if (!videoEl && player.shadowRoot) {
-                videoEl = player.shadowRoot.querySelector('video');
-            }
-
-            if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
-                const ratio = videoEl.currentTime / videoEl.duration;
-                if (ratio >= VSL_CTA_THRESHOLD) {
-                    vslUnlockCTA();
-                    return;
-                }
-            }
-
-            // Fallback caso o smartplayer exponha currentTime/duration nas propriedades
-            const cur = Number(player.currentTime);
-            const dur = Number(player.duration);
-            if (Number.isFinite(cur) && Number.isFinite(dur) && dur > 0 && (cur / dur) >= VSL_CTA_THRESHOLD) {
-                vslUnlockCTA();
-            }
-        }
-
         function stripFullscreenControls() {
             const wrapper = document.getElementById('vsl-video-wrapper');
             if (!wrapper) return;
@@ -1587,6 +1550,23 @@
             };
 
             removeFromRoot(wrapper);
+
+            // Limpa fundo preto em CTAs embutidos do player (inclusive shadowRoot)
+            const cleanEmbeddedCta = (root) => {
+                if (!root || !root.querySelectorAll) return;
+                root.querySelectorAll('[class*="cta" i], a[href*="checkout" i], button').forEach((el) => {
+                    const bg = getComputedStyle(el).backgroundColor;
+                    if (bg === 'rgb(0, 0, 0)' || bg === 'rgba(0, 0, 0, 1)') {
+                        el.style.setProperty('background', 'transparent', 'important');
+                        el.style.setProperty('background-color', 'transparent', 'important');
+                        el.style.setProperty('box-shadow', 'none', 'important');
+                    }
+                });
+                root.querySelectorAll('*').forEach((node) => {
+                    if (node.shadowRoot) cleanEmbeddedCta(node.shadowRoot);
+                });
+            };
+            cleanEmbeddedCta(wrapper);
 
             // Bloquear chamadas diretas de fullscreen em elementos internos do player
             const blockFs = (target) => {
@@ -1622,36 +1602,7 @@
                 setTimeout(() => observer.disconnect(), 15000);
             }
 
-            if (vslProgressInterval) {
-                clearInterval(vslProgressInterval);
-            }
 
-            vslProgressInterval = setInterval(checkVTurbProgress, 800);
-
-            window.addEventListener('message', (event) => {
-                if (vslCtaUnlocked) return;
-                const data = event && event.data;
-                if (!data) return;
-
-                if (typeof data === 'string' && data.includes('ended')) {
-                    vslUnlockCTA();
-                    return;
-                }
-
-                if (typeof data === 'object') {
-                    if (data.event === 'ended' || data.type === 'video:ended') {
-                        vslUnlockCTA();
-                        return;
-                    }
-                    const cur = Number(data.currentTime ?? data.time ?? data.progress);
-                    const dur = Number(data.duration);
-                    if (Number.isFinite(cur) && Number.isFinite(dur) && dur > 0 && (cur / dur) >= VSL_CTA_THRESHOLD) {
-                        vslUnlockCTA();
-                    } else if (data.event === 'progress' && Number(data.percent) >= 95) {
-                        vslUnlockCTA();
-                    }
-                }
-            });
         }
 
         document.addEventListener('fullscreenchange', () => {
