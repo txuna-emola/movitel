@@ -1,57 +1,1476 @@
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Movitel" />
-    <title>Movitel</title>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Programa Txuna eMola da Movitel - Quiz para ser selecionado.">
+    <title>Movitel | e-Mola - Txuna eMola</title>
+
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1103381441666983');
+    fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=1103381441666983&ev=PageView&noscript=1"/>
+    </noscript>
+    <!-- End Meta Pixel Code -->
+
     <style>
-      :root {
-        color: #18304a;
-        background: #f4f7fb;
-        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
+        /* =============================================
+           RESET & BASE
+           ============================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-      * {
-        box-sizing: border-box;
-      }
+        html, body {
+            height: 100%;
+        }
 
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 24px;
-      }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f5f0e8;
+            color: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
 
-      main {
-        width: min(680px, 100%);
-        text-align: center;
-        background: #ffffff;
-        border: 1px solid #dde6ef;
-        border-radius: 20px;
-        padding: clamp(32px, 8vw, 64px);
-        box-shadow: 0 20px 60px rgba(24, 48, 74, 0.08);
-      }
+        /* =============================================
+           TOP BAR
+           ============================================= */
+        .topbar {
+            background-color: #f07800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-      h1 {
-        margin: 0 0 12px;
-        font-size: clamp(40px, 10vw, 72px);
-        line-height: 1;
-        letter-spacing: -0.04em;
-      }
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-      p {
-        margin: 0;
-        color: #66788a;
-        font-size: clamp(17px, 3vw, 20px);
-      }
+        .topbar-logo-img {
+            height: 36px;
+            width: auto;
+            border-radius: 4px;
+            object-fit: contain;
+            background: white;
+            padding: 2px 6px;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-movitel {
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .logo-sub {
+            font-size: 9px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.8);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            padding: 5px 12px;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ff4444;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* =============================================
+           PROGRESS BAR
+           ============================================= */
+        .progress-wrapper {
+            padding: 12px 24px 8px;
+            background-color: #f5f0e8;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .progress-bar-track {
+            height: 6px;
+            background-color: #e0d8cc;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A, #CDDC39, #FFC107, #f07800);
+            transition: width 0.5s ease;
+        }
+
+        /* =============================================
+           MAIN CONTENT
+           ============================================= */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        /* =============================================
+           CARD
+           ============================================= */
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+            animation: fadeInUp 0.35s ease both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-top-stripe {
+            height: 5px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A, #CDDC39, #FFC107, #FF9800, #f44336, #E91E63, #9C27B0, #2196F3, #03A9F4);
+        }
+
+        .card-body {
+            padding: 32px 32px 40px;
+        }
+
+        /* =============================================
+           WELCOME SCREEN
+           ============================================= */
+        .welcome-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .welcome-logo-img {
+            height: 72px;
+            width: auto;
+            max-width: 180px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 6px 12px;
+            box-shadow: 0 4px 16px rgba(240, 120, 0, 0.2);
+        }
+
+        .congrats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #fff3e0;
+            color: #e65100;
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a1a1a;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .highlight {
+            color: #f07800;
+        }
+
+        .welcome-desc {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-orange {
+            color: #f07800;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 15px;
+            background-color: #f07800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(240, 120, 0, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-start:hover {
+            background-color: #d96800;
+            box-shadow: 0 6px 20px rgba(240, 120, 0, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #888;
+            margin-top: 14px;
+        }
+
+        /* =============================================
+           QUESTION SCREENS
+           ============================================= */
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            width: 32px;
+            height: 32px;
+            background-color: #f07800;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .question-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .question-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1.3;
+            margin-bottom: 24px;
+        }
+
+        /* =============================================
+           OPTIONS
+           ============================================= */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background-color: #f8f8f8;
+            border: 1.5px solid #ebebeb;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.1s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            border-color: #f07800;
+            background-color: #fff8f2;
+            transform: translateX(2px);
+        }
+
+        .option-btn:active {
+            transform: translateX(0) scale(0.99);
+            background-color: #fff3e0;
+            border-color: #f07800;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            background-color: #ebebeb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            flex-shrink: 0;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .option-btn:hover .option-letter {
+            background-color: #f07800;
+            color: white;
+        }
+
+        .option-text {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* =============================================
+           PHONE SCREEN
+           ============================================= */
+        .phone-icon-circle {
+            width: 64px;
+            height: 64px;
+            background-color: #fff3e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px;
+        }
+
+        .etapa-badge {
+            display: inline-block;
+            color: #f07800;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .phone-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .phone-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .phone-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            background: white;
+        }
+
+        .phone-prefix {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 14px;
+            background-color: #f5f5f5;
+            border-right: 1.5px solid #ddd;
+            font-weight: 700;
+            font-size: 14px;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .flag {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .code {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .phone-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 14px 14px;
+            font-size: 16px;
+            color: #333;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        .phone-input::placeholder {
+            color: #bbb;
+        }
+
+        .btn-verificar {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #8BC34A, #4CAF50);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(76, 175, 80, 0.35);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-verificar:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.45);
+        }
+
+        /* =============================================
+           LOADING SCREEN
+           ============================================= */
+        .loading-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #f07800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .loading-sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        .loading-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background-color: #f8f8f8;
+            border-radius: 10px;
+            border: 1.5px solid #ebebeb;
+            font-size: 14px;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .step-item.step-done {
+            background-color: #f0fff4;
+            border-color: #4CAF50;
+            color: #2e7d32;
+        }
+
+        .step-item.step-active {
+            background-color: #fff8f0;
+            border-color: #f07800;
+            color: #e65100;
+        }
+
+        .step-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: #ccc;
+            font-weight: 700;
+        }
+
+        .step-item.step-done .step-icon {
+            color: #4CAF50;
+        }
+
+        .step-item.step-active .step-icon {
+            color: #f07800;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        /* =============================================
+           APPROVED SCREEN
+           ============================================= */
+        .approved-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #66BB6A, #43A047);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            margin: 0 auto 16px;
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.35);
+        }
+
+        .approved-badge {
+            display: inline-block;
+            color: #4CAF50;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .approved-title {
+            font-size: 30px;
+            font-weight: 900;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .approved-sub {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .limit-card {
+            background: #f9fff5;
+            border: 1.5px dashed #8BC34A;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .limit-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #f07800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .limit-amount {
+            font-size: 44px;
+            font-weight: 900;
+            color: #f07800;
+            line-height: 1;
+        }
+
+        .limit-currency {
+            font-size: 24px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        .limit-cents {
+            font-size: 24px;
+            color: #8BC34A;
+        }
+
+        .limit-note {
+            font-size: 12px;
+            color: #4CAF50;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .cta-section {
+            background-color: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .cta-sub {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+
+        .btn-receive {
+            width: 100%;
+            padding: 15px;
+            background-color: #f07800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(240, 120, 0, 0.4);
+        }
+
+        .btn-receive:hover {
+            background-color: #d96800;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(240, 120, 0, 0.5);
+        }
+
+        /* =============================================
+           VSL PAGE
+           ============================================= */
+        .vsl-page {
+            flex: 1;
+            background-color: #f5f0e8;
+            padding-bottom: 40px;
+            animation: fadeInUp 0.4s ease both;
+        }
+
+        .vsl-content {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 32px 16px 0;
+        }
+
+        .vsl-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .vsl-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #1a1a1a;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .vsl-sub {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .vsl-video-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+            aspect-ratio: 16/9;
+            width: 100%;
+        }
+
+        #vsl-video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .vsl-sound-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .vsl-sound-overlay.hidden {
+            display: none !important;
+        }
+
+        .vsl-sound-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.72);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            border-radius: 50px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            animation: overlayPulse 2s ease-in-out infinite;
+            backdrop-filter: blur(4px);
+        }
+
+        @keyframes overlayPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.2); }
+            50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+        }
+
+        .sound-icon { font-size: 20px; }
+
+        .vsl-cta-box {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            text-align: center;
+            animation: ctaReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes ctaReveal {
+            from { opacity: 0; transform: scale(0.85) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .btn-checkout {
+            display: inline-block;
+            width: 100%;
+            padding: 17px;
+            background-color: #f07800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(240, 120, 0, 0.45);
+            letter-spacing: 0.3px;
+            animation: ctaPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes ctaPulse {
+            0%, 100% { box-shadow: 0 4px 20px rgba(240, 120, 0, 0.45); }
+            50% { box-shadow: 0 6px 32px rgba(240, 120, 0, 0.7); }
+        }
+
+        .btn-checkout:hover {
+            background-color: #d96800;
+            transform: translateY(-2px);
+            animation: none;
+        }
+
+        .vsl-cta-note {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .comments-section {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        .comments-header {
+            margin-bottom: 4px;
+        }
+
+        .comments-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .comments-sub {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .comments-count {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .comments-sort {
+            color: #888;
+            cursor: pointer;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .comment-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .comment-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .comment-body {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 3px;
+        }
+
+        .verified {
+            color: #4CAF50;
+            font-size: 11px;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 16px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px 18px;
+            margin-bottom: 10px;
+            padding: 0 16px;
+        }
+
+        .footer-links a {
+            color: #666;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: #f07800;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .footer-links {
+                gap: 8px 12px;
+            }
+            .footer-links a {
+                font-size: 11px;
+            }
+        }
     </style>
-  </head>
-  <body>
-    <main>
-      <h1>Movitel</h1>
-      <p>Site publicado com sucesso.</p>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-logo">
+            <img src="https://play-lh.googleusercontent.com/itY2znpk1JpsBMQOEo6waC5saDy0uBrwpvefyiJQ6mEJmuEpsx_RiZg6YHE_r2jHV56kRTRXpGHYr81t1xKq=w240-h480-rw" alt="Movitel Logo" class="topbar-logo-img">
+            <div class="logo-text">
+                <span class="logo-movitel">Movitel | e-Mola</span>
+                <span class="logo-sub">TXUNA EMOLA</span>
+            </div>
+        </div>
+        <div class="live-badge" id="topbar-badge">
+            <span class="live-dot"></span>
+            AO VIVO
+        </div>
+    </header>
+
+    <div class="progress-wrapper" id="progress-wrapper" style="display:none;">
+        <div class="progress-label">
+            <span id="progress-text">Pergunta 1 de 4</span>
+            <span id="progress-percent">25%</span>
+        </div>
+        <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progress-bar-fill" style="width: 25%;"></div>
+        </div>
+    </div>
+
+    <main class="main-content" id="main-content">
+
+        <section class="card hidden" id="screen-welcome">
+            <div class="card-top-stripe"></div>
+            <div class="card-body">
+                <div class="welcome-logo">
+                    <img src="https://play-lh.googleusercontent.com/itY2znpk1JpsBMQOEo6waC5saDy0uBrwpvefyiJQ6mEJmuEpsx_RiZg6YHE_r2jHV56kRTRXpGHYr81t1xKq=w240-h480-rw" alt="Movitel eMola Logo" class="welcome-logo-img">
+                </div>
+                <div class="congrats-badge">
+                    <span>🎉</span> PARABÉNS
+                </div>
+                <h1 class="welcome-title">
+                    Você foi <span class="highlight">selecionado!</span>
+                </h1>
+                <p class="welcome-desc">
+                    Estás prestes a ativar o novo serviço da <strong class="brand-orange">Movitel</strong>, o
+                    <strong class="brand-orange">Txuna eMola</strong>, siga as instruções abaixo.
+                </p>
+                <button class="btn-start" id="btn-start" onclick="goToScreen('screen-q1', 1)">
+                    ✦ Começar →
+                </button>
+                <p class="security-note">
+                    <span>🔒</span> 100% seguro · Verificação automática Movitel
+                </p>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-q1">
+            <div class="card-top-stripe"></div>
+            <div class="card-body">
+                <div class="question-header">
+                    <div class="question-number">1</div>
+                    <span class="question-tag">PESQUISA EMOLA</span>
+                </div>
+                <h2 class="question-title">Há quanto tempo você usa o eMola?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="goToScreen('screen-q2', 2)">
+                        <span class="option-letter">a</span>
+                        <span class="option-text">Há mais de 6 meses</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-q2', 2)">
+                        <span class="option-letter">b</span>
+                        <span class="option-text">Há mais de 1 ano</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-q2', 2)">
+                        <span class="option-letter">c</span>
+                        <span class="option-text">Há mais de 3 anos</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-q2">
+            <div class="card-top-stripe"></div>
+            <div class="card-body">
+                <div class="question-header">
+                    <div class="question-number">2</div>
+                    <span class="question-tag">PESQUISA EMOLA</span>
+                </div>
+                <h2 class="question-title">Com qual frequência você usa o eMola?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="goToScreen('screen-q3', 3)">
+                        <span class="option-letter">a</span>
+                        <span class="option-text">Todos os dias</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-q3', 3)">
+                        <span class="option-letter">b</span>
+                        <span class="option-text">Uma vez por semana</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-q3', 3)">
+                        <span class="option-letter">c</span>
+                        <span class="option-text">Uma vez por mês</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-q3">
+            <div class="card-top-stripe"></div>
+            <div class="card-body">
+                <div class="question-header">
+                    <div class="question-number">3</div>
+                    <span class="question-tag">PESQUISA EMOLA</span>
+                </div>
+                <h2 class="question-title">Você gosta de usar o eMola?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="goToScreen('screen-q4', 4)">
+                        <span class="option-letter">a</span>
+                        <span class="option-text">Sim</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-q4', 4)">
+                        <span class="option-letter">b</span>
+                        <span class="option-text">Não</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-q4">
+            <div class="card-top-stripe"></div>
+            <div class="card-body">
+                <div class="question-header">
+                    <div class="question-number">4</div>
+                    <span class="question-tag">PESQUISA EMOLA</span>
+                </div>
+                <h2 class="question-title">Recomendarias a alguém a usar o eMola?</h2>
+                <div class="options">
+                    <button class="option-btn" onclick="goToScreen('screen-phone', 5)">
+                        <span class="option-letter">a</span>
+                        <span class="option-text">Sim</span>
+                    </button>
+                    <button class="option-btn" onclick="goToScreen('screen-phone', 5)">
+                        <span class="option-letter">b</span>
+                        <span class="option-text">Não</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-phone">
+            <div class="card-top-stripe"></div>
+            <div class="card-body" style="text-align:center;">
+                <div class="phone-icon-circle">📞</div>
+                <div class="etapa-badge">ETAPA FINAL</div>
+                <h2 class="phone-title">Verificação de Elegibilidade</h2>
+                <p class="phone-desc">
+                    Insira o número da <strong class="brand-orange">Movitel</strong> para que possamos verificar se está elegível
+                    para o sistema <strong class="brand-orange">Txuna eMola</strong>.
+                </p>
+                <div class="phone-input-wrapper">
+                    <div class="phone-prefix">
+                        <span class="flag">MZ</span>
+                        <span class="code">+258</span>
+                    </div>
+                    <input type="tel" id="phone-input" class="phone-input" placeholder="86 000 0000" maxlength="12">
+                </div>
+                <button class="btn-verificar" id="btn-verificar" onclick="startVerification()">
+                    ✓ Verificar
+                </button>
+                <p class="security-note" style="justify-content: center; margin-top: 12px;">
+                    <span>🔒</span> Os seus dados estão protegidos pela Movitel
+                </p>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-loading">
+            <div class="card-top-stripe"></div>
+            <div class="card-body" style="text-align:center;">
+                <div class="loading-circle" id="loading-circle">
+                    <div class="loading-spinner"></div>
+                </div>
+                <h2 class="loading-title">Verificando a sua elegibilidade</h2>
+                <p class="loading-sub">Por favor aguarde, não feche esta página.</p>
+                <div class="loading-steps">
+                    <div class="step-item" id="step-1">
+                        <span class="step-icon step-pending" id="step-icon-1">○</span>
+                        <span class="step-label">Conectando aos servidores Movitel...</span>
+                    </div>
+                    <div class="step-item" id="step-2">
+                        <span class="step-icon step-pending" id="step-icon-2">○</span>
+                        <span class="step-label">Validando número eMola...</span>
+                    </div>
+                    <div class="step-item" id="step-3">
+                        <span class="step-icon step-pending" id="step-icon-3">○</span>
+                        <span class="step-label">Analisando histórico de transações...</span>
+                    </div>
+                    <div class="step-item" id="step-4">
+                        <span class="step-icon step-pending" id="step-icon-4">○</span>
+                        <span class="step-label">Aprovação confirmada ✓</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card hidden" id="screen-approved">
+            <div class="card-top-stripe"></div>
+            <div class="card-body" style="text-align:center;">
+                <div class="approved-circle">✓</div>
+                <div class="approved-badge">● CONTA APROVADA</div>
+                <h2 class="approved-title">Parabéns! 🎉</h2>
+                <p class="approved-sub">Número Aprovado para o <strong class="brand-orange">Txuna eMola</strong></p>
+
+                <div class="limit-card">
+                    <p class="limit-label">LIMITE APROVADO PARA RECEBER AGORA</p>
+                    <p class="limit-amount"><span class="limit-currency">MT</span> 5,000<span class="limit-cents">.00</span></p>
+                    <p class="limit-note">↗ Disponível imediatamente</p>
+                </div>
+
+                <div class="cta-section">
+                    <p class="cta-title">Pronto para concluir e receber o Txuna?</p>
+                    <p class="cta-sub">Assista ao vídeo final com as instruções para libertar o Txuna.</p>
+                    <button class="btn-receive" onclick="goToVSL()">
+                        🎁 Receber o Txuna →
+                    </button>
+                </div>
+            </div>
+        </section>
+
     </main>
-  </body>
+
+    <div id="screen-vsl" class="vsl-page hidden">
+        <div class="vsl-content">
+            <div class="vsl-header">
+                <h1 class="vsl-title">Assista ao vídeo para <span class="highlight">liberar o seu<br>Txuna</span></h1>
+                <p class="vsl-sub">Veja o vídeo abaixo <strong>até ao fim</strong> para receber <strong class="brand-orange">5,000.00 MT</strong> diretamente no seu eMola.</p>
+            </div>
+
+            <div class="vsl-video-wrapper" id="vsl-video-wrapper">
+                <vturb-smartplayer id="vid-6b35dc6728fb5cf6de123537" style="display: block; margin: 0 auto; width: 100%; "><div class="vturb-player-placeholder" style="position: relative; width: 100%; padding: 56.25% 0 0; z-index: 0; background-color: black;"></div></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/fb0e3508-dabb-4c9c-b302-c7040c18f1cf/players/6b35dc6728fb5cf6de123537/v4/player.js", s.async=!0,document.head.appendChild(s); </script>
+            </div>
+
+            <div class="vsl-cta-box hidden" id="vsl-cta-box" style="display: none !important;">
+                <a href="https://url.sintom.site/checkout/ce06a104-d4e5-465e-800d-bf60fdc947da" class="btn-checkout" id="btn-checkout">
+                    ✓ Verificar Conta e Receber o Empréstimo →
+                </a>
+                <p class="vsl-cta-note">🔒 Acesso seguro · Verificação automática Movitel</p>
+            </div>
+
+            <div class="comments-section">
+                <div class="comments-header">
+                    <h3 class="comments-title">Comentários</h3>
+                    <p class="comments-sub">o que outros estão a dizer</p>
+                </div>
+                <p class="comments-count">5 Comentários &nbsp; <span class="comments-sort">Mais relevantes ▾</span></p>
+
+                <div class="comment-item">
+                    <div class="comment-avatar" style="background:#4CAF50;">CM</div>
+                    <div class="comment-body">
+                        <p class="comment-author">Carlos Mabunda <span class="verified">✓</span></p>
+                        <p class="comment-text">Mano, recebi mesmo os 5,000.00 MT no eMola 🙏🙏 nem acreditei quando vi a notificação!</p>
+                    </div>
+                </div>
+
+                <div class="comment-item">
+                    <div class="comment-avatar" style="background:#2196F3;">AS</div>
+                    <div class="comment-body">
+                        <p class="comment-author">Ana Sitoe <span class="verified">✓</span></p>
+                        <p class="comment-text">Funcionou mesmo! Já recebi o meu Txuna. Obrigada Movitel 🎉</p>
+                    </div>
+                </div>
+
+                <div class="comment-item">
+                    <div class="comment-avatar" style="background:#FF9800;">JM</div>
+                    <div class="comment-body">
+                        <p class="comment-author">João Machava</p>
+                        <p class="comment-text">Estava com dúvidas mas tentei e chegou mesmo. O processo é rápido.</p>
+                    </div>
+                </div>
+
+                <div class="comment-item">
+                    <div class="comment-avatar" style="background:#9C27B0;">LN</div>
+                    <div class="comment-body">
+                        <p class="comment-author">Lídia Nuvunga <span class="verified">✓</span></p>
+                        <p class="comment-text">Boa iniciativa da Movitel. Recomendo a toda a gente que tem eMola!</p>
+                    </div>
+                </div>
+
+                <div class="comment-item">
+                    <div class="comment-avatar" style="background:#f07800;">BT</div>
+                    <div class="comment-body">
+                        <p class="comment-author">Bernardo Tembe</p>
+                        <p class="comment-text">Segui os passos todos e o dinheiro chegou no mesmo dia. 👏</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" id="main-footer">
+        <div class="footer-links">
+            <a href="about.html">Sobre Nós</a>
+            <a href="privacy.html">Política de Privacidade</a>
+            <a href="terms.html">Termos e Condições</a>
+            <a href="refund.html">Política de Reembolso</a>
+            <a href="contact.html">Contacto e Suporte</a>
+            <a href="disclaimer.html">Aviso Legal</a>
+        </div>
+        <p>© 2026 Programa Txuna eMola · Moçambique</p>
+    </footer>
+
+    <script>
+        const TOTAL_QUESTIONS = 4;
+
+        function trackEvent(eventName, params) {
+            if (typeof fbq !== 'undefined') {
+                if (params) {
+                    fbq('track', eventName, params);
+                } else {
+                    fbq('track', eventName);
+                }
+            }
+        }
+
+        function goToScreen(nextScreenId, step) {
+            document.querySelectorAll('.card').forEach(card => card.classList.add('hidden'));
+
+            const next = document.getElementById(nextScreenId);
+            if (next) {
+                next.classList.remove('hidden');
+                next.style.animation = 'none';
+                next.offsetHeight;
+                next.style.animation = '';
+            }
+
+            if (nextScreenId === 'screen-q1') {
+                trackEvent('Lead');
+            } else if (nextScreenId === 'screen-q2') {
+                trackEvent('ViewContent', { content_name: 'Pergunta 2', content_category: 'Quiz' });
+            } else if (nextScreenId === 'screen-q3') {
+                trackEvent('ViewContent', { content_name: 'Pergunta 3', content_category: 'Quiz' });
+            } else if (nextScreenId === 'screen-q4') {
+                trackEvent('ViewContent', { content_name: 'Pergunta 4', content_category: 'Quiz' });
+            } else if (nextScreenId === 'screen-phone') {
+                trackEvent('ViewContent', { content_name: 'Verificação de Elegibilidade', content_category: 'Quiz Completo' });
+            }
+
+            const progressWrapper = document.getElementById('progress-wrapper');
+            const progressText    = document.getElementById('progress-text');
+            const progressPercent = document.getElementById('progress-percent');
+            const progressFill    = document.getElementById('progress-bar-fill');
+
+            if (nextScreenId === 'screen-welcome') {
+                progressWrapper.style.display = 'none';
+            } else if (nextScreenId === 'screen-phone') {
+                progressWrapper.style.display = 'block';
+                progressText.textContent = 'Etapa final';
+                progressPercent.textContent = '100%';
+                progressFill.style.width = '100%';
+            } else if (nextScreenId === 'screen-loading' || nextScreenId === 'screen-approved') {
+                progressWrapper.style.display = 'none';
+            } else {
+                const questionNumber = step;
+                const percent = Math.round((questionNumber / TOTAL_QUESTIONS) * 100);
+                progressWrapper.style.display = 'block';
+                progressText.textContent = `Pergunta ${questionNumber} de ${TOTAL_QUESTIONS}`;
+                progressPercent.textContent = `${percent}%`;
+                progressFill.style.width = `${percent}%`;
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startVerification() {
+            const input = document.getElementById('phone-input');
+            const value = input.value.replace(/\s/g, '');
+
+            if (value.length < 9) {
+                input.style.borderColor = '#f44336';
+                input.style.outline = '2px solid rgba(244,67,54,0.2)';
+                input.focus();
+                setTimeout(() => {
+                    input.style.borderColor = '';
+                    input.style.outline = '';
+                }, 2000);
+                return;
+            }
+
+            trackEvent('CompleteRegistration', {
+                content_name: 'Verificação eMola',
+                status: 'submitted'
+            });
+
+            goToScreen('screen-loading', 5);
+            runLoadingAnimation();
+        }
+
+        function runLoadingAnimation() {
+            const steps = [
+                { id: 'step-1', delay: 600 },
+                { id: 'step-2', delay: 1400 },
+                { id: 'step-3', delay: 2400 },
+                { id: 'step-4', delay: 3200 },
+            ];
+
+            steps.forEach(s => {
+                const el = document.getElementById(s.id);
+                el.classList.remove('step-done', 'step-active');
+                el.querySelector('.step-icon').textContent = '○';
+            });
+
+            activateStep('step-1');
+
+            steps.forEach((s, index) => {
+                setTimeout(() => {
+                    if (index > 0) completeStep(steps[index - 1].id);
+                    if (index < steps.length - 1) activateStep(s.id);
+                }, s.delay);
+
+                if (index === steps.length - 1) {
+                    setTimeout(() => {
+                        completeStep(s.id);
+                        setTimeout(() => goToScreen('screen-approved', 6), 600);
+                    }, s.delay + 800);
+                }
+            });
+        }
+
+        function activateStep(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('step-done');
+            el.classList.add('step-active');
+            el.querySelector('.step-icon').textContent = '↻';
+        }
+
+        function completeStep(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('step-active');
+            el.classList.add('step-done');
+            el.querySelector('.step-icon').textContent = '✓';
+        }
+
+        function goToVSL() {
+            trackEvent('InitiateCheckout', {
+                content_name: 'Txuna eMola VSL',
+                currency: 'MZN',
+                value: 5000
+            });
+
+            document.getElementById('main-content').classList.add('hidden');
+            const mainFooter = document.getElementById('main-footer');
+            if (mainFooter) mainFooter.classList.add('hidden');
+            const progressWrapper = document.getElementById('progress-wrapper');
+            if (progressWrapper) progressWrapper.style.display = 'none';
+
+            document.getElementById('screen-vsl').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            initVSLPlayer();
+        }
+
+        let vslCtaUnlocked = false;
+
+        function initVSLPlayer() {
+            // Player gerido pelo VTurb smartplayer; ouve eventos caso sejam emitidos
+            window.addEventListener('vturb:video:ended', vslUnlockCTA);
+            window.addEventListener('message', (event) => {
+                const data = event && event.data;
+                if (typeof data === 'string' && data.includes('ended')) {
+                    vslUnlockCTA();
+                } else if (data && (data.event === 'ended' || data.type === 'video:ended')) {
+                    vslUnlockCTA();
+                }
+            });
+        }
+
+        function vslUnlockCTA() {
+            if (vslCtaUnlocked) return;
+            vslCtaUnlocked = true;
+
+            const ctaBox = document.getElementById('vsl-cta-box');
+            if (ctaBox) {
+                ctaBox.classList.remove('hidden');
+                ctaBox.style.removeProperty('display');
+                ctaBox.style.setProperty('display', 'block', 'important');
+                setTimeout(() => ctaBox.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+            }
+
+            trackEvent('ViewContent', { content_name: 'CTA Desbloqueado VSL', content_category: 'VSL' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('screen-vsl').classList.add('hidden');
+            document.getElementById('progress-wrapper').style.display = 'none';
+            const welcome = document.getElementById('screen-welcome');
+            if (welcome) welcome.classList.remove('hidden');
+        });
+    </script>
+</body>
 </html>
