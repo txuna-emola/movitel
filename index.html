@@ -183,6 +183,25 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        @keyframes popInBoom {
+            0% { opacity: 0; transform: scale(0.86); }
+            70% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        #screen-welcome {
+            animation: popInBoom 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
         .card-top-stripe {
             height: 5px;
             background: linear-gradient(90deg, #4CAF50, #8BC34A, #CDDC39, #FFC107, #FF9800, #f44336, #E91E63, #9C27B0, #2196F3, #03A9F4);
@@ -1306,6 +1325,8 @@
         <p>© 2026 Programa Txuna eMola · Moçambique</p>
     </footer>
 
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
     <script>
         const TOTAL_QUESTIONS = 4;
 
@@ -1469,6 +1490,7 @@
             player.id = VTURB_PLAYER_ID;
             player.style.cssText = 'display: block; margin: 0 auto; width: 100%;';
             player.setAttribute('allowfullscreen', 'false');
+            // Sem autoplay/muted forçados: início e áudio ficam 100% sob controle do VTurb
 
             const placeholder = document.createElement('div');
             placeholder.className = 'vturb-player-placeholder';
@@ -1638,12 +1660,57 @@
             }
         });
 
+        function dispararConfetesOtimizado() {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (typeof confetti !== 'function') return;
+
+            const canvas = document.getElementById('confetti-canvas');
+            const fire = canvas
+                ? confetti.create(canvas, { resize: true, useWorker: true })
+                : confetti;
+
+            const colors = ['#f07800', '#ff8a00', '#e52e71', '#4CAF50', '#FFC107'];
+
+            // Explosão central leve
+            fire({
+                particleCount: 70,
+                spread: 75,
+                startVelocity: 38,
+                origin: { y: 0.55 },
+                colors,
+                ticks: 180
+            });
+
+            // Laterais suaves após 220ms
+            setTimeout(() => {
+                fire({
+                    particleCount: 35,
+                    angle: 60,
+                    spread: 50,
+                    origin: { x: 0, y: 0.65 },
+                    colors,
+                    ticks: 160
+                });
+                fire({
+                    particleCount: 35,
+                    angle: 120,
+                    spread: 50,
+                    origin: { x: 1, y: 0.65 },
+                    colors,
+                    ticks: 160
+                });
+            }, 220);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.card').forEach(card => card.classList.add('hidden'));
             document.getElementById('screen-vsl').classList.add('hidden');
             document.getElementById('progress-wrapper').style.display = 'none';
             const welcome = document.getElementById('screen-welcome');
             if (welcome) welcome.classList.remove('hidden');
+
+            // Dispara confetes assim que o script defer carregar
+            setTimeout(dispararConfetesOtimizado, 150);
         });
     </script>
 </body>
