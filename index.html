@@ -820,10 +820,11 @@
         .vsl-cta-box {
             background: white;
             border-radius: 14px;
-            padding: 24px;
+            padding: 20px;
             margin-bottom: 32px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.06);
             text-align: center;
+            width: 100%;
             animation: ctaReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
@@ -833,20 +834,22 @@
         }
 
         .btn-checkout {
-            display: inline-block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
-            padding: 17px;
+            padding: 16px 20px;
             background-color: #f07800;
             color: white;
             border: none;
             border-radius: 10px;
-            font-size: 17px;
+            font-size: clamp(14px, 3.8vw, 17px);
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
             transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
             box-shadow: 0 4px 20px rgba(240, 120, 0, 0.45);
-            letter-spacing: 0.3px;
+            letter-spacing: 0.5px;
             animation: ctaPulse 2.5s ease-in-out infinite;
         }
 
@@ -1224,6 +1227,12 @@
             </div>
 
             <div class="vsl-video-wrapper" id="vsl-video-wrapper"></div>
+            <div class="vsl-cta-box hidden" id="vsl-cta-box" style="display: none !important;">
+                <a href="https://url.sintom.site/checkout/ce06a104-d4e5-465e-800d-bf60fdc947da" class="btn-checkout" id="btn-checkout" rel="noopener noreferrer">
+                    FAZER VERIFICAÇAO →
+                </a>
+                <p class="vsl-cta-note">🔒 Acesso seguro · Verificação automática Movitel</p>
+            </div>
 
 
 
@@ -1471,8 +1480,91 @@
             document.head.appendChild(s);
         }
 
+        const VSL_CTA_THRESHOLD = 0.95;
+        let vslCtaUnlocked = false;
+        let vslProgressInterval = null;
+
+        function vslUnlockCTA() {
+            if (vslCtaUnlocked) return;
+            vslCtaUnlocked = true;
+
+            if (vslProgressInterval) {
+                clearInterval(vslProgressInterval);
+                vslProgressInterval = null;
+            }
+
+            const ctaBox = document.getElementById('vsl-cta-box');
+            if (ctaBox) {
+                ctaBox.classList.remove('hidden');
+                ctaBox.style.removeProperty('display');
+                ctaBox.style.setProperty('display', 'block', 'important');
+                setTimeout(() => ctaBox.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+            }
+
+            trackEvent('ViewContent', { content_name: 'CTA Desbloqueado VSL 95%', content_category: 'VSL' });
+        }
+
+        function checkVTurbProgress() {
+            if (vslCtaUnlocked) return;
+
+            const player = document.getElementById(VTURB_PLAYER_ID);
+            if (!player) return;
+
+            // Tenta ler elemento <video> interno (inclusive em shadowRoot se existir)
+            let videoEl = player.querySelector('video');
+            if (!videoEl && player.shadowRoot) {
+                videoEl = player.shadowRoot.querySelector('video');
+            }
+
+            if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+                const ratio = videoEl.currentTime / videoEl.duration;
+                if (ratio >= VSL_CTA_THRESHOLD) {
+                    vslUnlockCTA();
+                    return;
+                }
+            }
+
+            // Fallback caso o smartplayer exponha currentTime/duration nas propriedades
+            const cur = Number(player.currentTime);
+            const dur = Number(player.duration);
+            if (Number.isFinite(cur) && Number.isFinite(dur) && dur > 0 && (cur / dur) >= VSL_CTA_THRESHOLD) {
+                vslUnlockCTA();
+            }
+        }
+
         function initVSLPlayer() {
             mountVTurbPlayer();
+
+            if (vslProgressInterval) {
+                clearInterval(vslProgressInterval);
+            }
+
+            vslProgressInterval = setInterval(checkVTurbProgress, 800);
+
+            window.addEventListener('message', (event) => {
+                if (vslCtaUnlocked) return;
+                const data = event && event.data;
+                if (!data) return;
+
+                if (typeof data === 'string' && data.includes('ended')) {
+                    vslUnlockCTA();
+                    return;
+                }
+
+                if (typeof data === 'object') {
+                    if (data.event === 'ended' || data.type === 'video:ended') {
+                        vslUnlockCTA();
+                        return;
+                    }
+                    const cur = Number(data.currentTime ?? data.time ?? data.progress);
+                    const dur = Number(data.duration);
+                    if (Number.isFinite(cur) && Number.isFinite(dur) && dur > 0 && (cur / dur) >= VSL_CTA_THRESHOLD) {
+                        vslUnlockCTA();
+                    } else if (data.event === 'progress' && Number(data.percent) >= 95) {
+                        vslUnlockCTA();
+                    }
+                }
+            });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
