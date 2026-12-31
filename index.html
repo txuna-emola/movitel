@@ -759,15 +759,23 @@
             z-index: 1;
         }
 
-        /* Ocultar botão de expansão de tela (fullscreen) */
+        /* Remover qualquer botão ou controle de expansão de tela (fullscreen) */
         .vsl-video-wrapper button[aria-label*="fullscreen" i],
         .vsl-video-wrapper button[aria-label*="tela cheia" i],
+        .vsl-video-wrapper button[aria-label*="expand" i],
         .vsl-video-wrapper button[title*="fullscreen" i],
         .vsl-video-wrapper button[title*="tela cheia" i],
+        .vsl-video-wrapper button[title*="expand" i],
         .vsl-video-wrapper .vturb-fullscreen-button,
-        .vsl-video-wrapper [class*="fullscreen" i] {
+        .vsl-video-wrapper [class*="fullscreen" i],
+        .vsl-video-wrapper [class*="expand" i],
+        .vsl-video-wrapper [data-testid*="fullscreen" i],
+        .vsl-video-wrapper svg[class*="fullscreen" i] {
             display: none !important;
             visibility: hidden !important;
+            opacity: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
             pointer-events: none !important;
         }
 
@@ -818,11 +826,11 @@
         .sound-icon { font-size: 20px; }
 
         .vsl-cta-box {
-            background: white;
-            border-radius: 14px;
-            padding: 20px;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
             margin-bottom: 32px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            box-shadow: none;
             text-align: center;
             width: 100%;
             animation: ctaReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -1532,8 +1540,65 @@
             }
         }
 
+        function stripFullscreenControls() {
+            const wrapper = document.getElementById('vsl-video-wrapper');
+            if (!wrapper) return;
+
+            const selector = [
+                'button[aria-label*="fullscreen" i]',
+                'button[aria-label*="tela cheia" i]',
+                'button[aria-label*="expand" i]',
+                'button[title*="fullscreen" i]',
+                'button[title*="tela cheia" i]',
+                'button[title*="expand" i]',
+                '[class*="fullscreen" i]',
+                '[class*="expand" i]',
+                '[data-testid*="fullscreen" i]'
+            ].join(',');
+
+            const removeFromRoot = (root) => {
+                if (!root || !root.querySelectorAll) return;
+                root.querySelectorAll(selector).forEach((el) => el.remove());
+                root.querySelectorAll('*').forEach((node) => {
+                    if (node.shadowRoot) removeFromRoot(node.shadowRoot);
+                });
+            };
+
+            removeFromRoot(wrapper);
+
+            // Bloquear chamadas diretas de fullscreen em elementos internos do player
+            const blockFs = (target) => {
+                if (!target) return;
+                ['requestFullscreen', 'webkitRequestFullscreen', 'mozRequestFullScreen', 'msRequestFullscreen'].forEach((fn) => {
+                    if (typeof target[fn] === 'function') {
+                        target[fn] = () => Promise.resolve();
+                    }
+                });
+            };
+
+            blockFs(wrapper);
+            const player = document.getElementById(VTURB_PLAYER_ID);
+            if (player) {
+                blockFs(player);
+                if (player.shadowRoot) {
+                    const vid = player.shadowRoot.querySelector('video');
+                    if (vid) blockFs(vid);
+                }
+                const vid = player.querySelector('video');
+                if (vid) blockFs(vid);
+            }
+        }
+
         function initVSLPlayer() {
             mountVTurbPlayer();
+            stripFullscreenControls();
+
+            const wrapper = document.getElementById('vsl-video-wrapper');
+            if (wrapper && typeof MutationObserver !== 'undefined') {
+                const observer = new MutationObserver(() => stripFullscreenControls());
+                observer.observe(wrapper, { childList: true, subtree: true });
+                setTimeout(() => observer.disconnect(), 15000);
+            }
 
             if (vslProgressInterval) {
                 clearInterval(vslProgressInterval);
@@ -1566,6 +1631,12 @@
                 }
             });
         }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.card').forEach(card => card.classList.add('hidden'));
